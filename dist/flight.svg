@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150">
+<defs>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff5142"/><stop offset="1" stop-color="#a90023"/></linearGradient>
+<g id="deer" stroke="#662e20" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#a64d27" d="M31 53L12 66 2 64 2 70 17 72 37 61 47 60 66 73 70 68 54 50"/>
+<path fill="#dc803c" d="M28 48Q10 34 12 47L21 54 17 64 8 78 14 80 30 63Q42 70 56 58L75 54 74 48 57 49 68 33 51 29 41 43Q28 40 28 48"/>
+<path fill="none" stroke="#713418" stroke-width="4" d="M54 24Q31 18 35 4M40 15L28 11M46 20L46 8M62 17L68 3M65 11L77 6"/>
+<path fill="none" stroke="#ffc56a" d="M54 23Q31 17 35 3M40 14L28 10M46 19L46 7M62 16L68 2M65 10L77 5"/>
+<path fill="#f3a054" d="M51 34Q33 32 34 22L49 24Q62 4 75 25L86 25Q89 42 64 42Z"/>
+<path fill="#fff0c9" stroke="none" d="M64 39Q69 27 85 28Q86 42 64 39M33 61Q47 60 55 44L61 45Q52 67 33 61"/>
+<circle cx="83" cy="25" r="6" fill="red"/><circle cx="65" cy="24" r="3"/><path stroke="#ff3030" stroke-width="5" d="M48 35L62 43"/><circle fill="gold" cx="59" cy="45" r="4"/>
+</g></defs>
+<g transform="rotate(-10 150 75)">
+<path d="M90 69Q151 111 182 59Q223 92 266 49" stroke="#ffc641" stroke-width="3" fill="none"/>
+<use href="#deer" x="122" y="17"/><use href="#deer" x="205" y="7"/>
+<g stroke="#762426" stroke-width="2">
+<path fill="#c12622" d="M12 101Q-2 68 35 61L23 46 51 42 48 62Q68 66 65 100Z"/>
+<path fill="#26bfa0" d="M7 65H39V88H7Z"/><path stroke="#ffdb55" stroke-width="6" d="M22 65V88M6 71H40"/>
+<path fill="url(#red)" d="M44 99Q42 61 81 68L108 74 106 84 83 84 85 104Z"/>
+<circle cx="108" cy="78" r="7" fill="#147755"/>
+<path fill="#ffdaaf" d="M52 48H91V76H52Z"/>
+<path fill="url(#red)" d="M49 49Q46 21 24 38Q68 -6 88 46Z"/>
+<circle cx="25" cy="37" r="8" fill="white"/>
+<path fill="white" d="M49 53Q34 43 49 38Q94 32 94 47L91 52Q69 47 49 53M53 51Q32 74 64 78Q91 94 99 65L82 60Q54 70 53 51"/>
+<circle cx="91" cy="58" r="5" fill="#ff8760"/><circle cx="78" cy="55" r="2"/>
+</g>
+<path d="M38 108L32 124M96 107L91 124M13 124H110Q139 122 128 107" fill="none" stroke="#ffba2e" stroke-width="6" stroke-linecap="round"/>
+<path fill="url(#red)" stroke="#ffce46" stroke-width="4" d="M5 82Q18 77 45 90H93Q118 70 125 89Q116 89 111 104Q108 115 85 115H39Q19 113 5 82Z"/>
+<path fill="#ffe78e" d="M64 94L67 100 75 101 69 106 70 112 64 109 57 112 59 105 53 101 61 100Z"/>
+</g></svg>

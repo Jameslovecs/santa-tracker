@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Follow Santa’s sleigh around the world on an interactive globe. Explore 21 cities, jump to a stop and count down to Christmas.">
+<title>Where’s Santa?</title>
+<link rel="icon" href="santa.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="world"><canvas id="earth"></canvas><canvas id="route"></canvas><img id="sleigh" src="flight.svg" alt="Santa’s sleigh"></div>
+<header><img src="santa.svg" width="50" alt=""><div id="brand">Where’s Santa?</div>
+<nav><button id="language">中文</button><button id="info"></button><button id="share"></button></nav></header>
+<main>
+<section><div class="status"><i></i><span id="state"></span></div>
+<h1 id="city"></h1><div id="country"></div>
+<div class="row"><span id="pin"></span><div><span id="upcoming"></span><b id="next"></b></div></div>
+<div class="row"><span id="gift"></span><div><span id="gifts"></span><b id="number"></b></div></div>
+<button id="follow"></button></section>
+</main>
+<div id="countdown"></div>
+<aside><button id="plus">+</button><button id="minus">−</button><button id="reset"></button></aside>
+<footer><button id="play"></button><div class="trip"><input type="range" max="10000"></div><span id="percent"></span><button id="speed">1×</button><button id="list"></button></footer>
+<dialog aria-labelledby="heading"><button id="close">×</button><article></article></dialog>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,42 @@
+"""Run with python test.py [URL] and Playwright for Python."""
+import shutil
+from playwright.sync_api import sync_playwright
+import sys
+url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3000/'
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+    for w,h in [(1440,900),(390,844)]:
+        page=browser.new_page(viewport={'width':w,'height':h})
+        page.set_default_timeout(5000)
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(url)
+        page.wait_for_function('document.querySelector("#earth").width>300')
+        assert not errors,errors
+        assert page.inner_text('#city')=='Paris'
+
+        page.click('#play')
+        page.click('#speed')
+        assert page.inner_text('#speed')=='2×'
+        page.click('#list')
+        page.get_by_text('Beijing, China').click()
+        assert page.inner_text('#city')=='Beijing'
+        page.click('#plus')
+        page.click('#reset')
+        page.click('#language')
+        assert page.inner_text('#city')=='北京'
+        page.click('#share')
+        assert '#stop=4' in page.inner_text('article')
+        page.click('#close')
+        page.reload()
+        assert page.inner_text('#city')=='巴黎'
+        page.goto(url+'#stop=4')
+        page.wait_for_function("document.querySelector('#city').innerText=='北京'")
+        page.click('#language')
+        page.click('#play')
+        page.locator('input').press('End')
+        page.wait_for_function("document.querySelector('#city').innerText=='North Pole'")
+        page.click('#play')
+        assert not errors,errors
+        print(w,'passed')
+        page.close()
