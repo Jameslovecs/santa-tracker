@@ -72,3 +72,7 @@ main{transform:translateY(-50%) scale(.73);transform-origin:left;width:36%;top:5
 header{font-size:19px}header img{width:36px}
 footer{bottom:2px;transform:translateX(-50%) scale(.78)}
 }
+#now[hidden]{display:none}
+#now{height:32px;min-width:0;padding:0 10px;background:#fff8ea;color:#102035;font:600 12px system-ui;white-space:nowrap}
+.status{min-height:32px;letter-spacing:1px}
+@media(max-width:900px) and (orientation:portrait){.status{min-height:24px}#now{height:25px}}

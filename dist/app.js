@@ -18,7 +18,10 @@ const t=(en,cn)=>zh?cn:en
 const place=k=>t(english[k],stops[k][0])
 const short=k=>place(k).split(/, |，/)[0]
 const n=stops.length-1,range=$('input'),rad=Math.PI/180,{sin,cos,sqrt,atan2,asin,PI}=Math
-let time=12,playing=true,speed=1,follow=true,lat=42,lon=10,zoom=1,size=0,texture,dirty=true,drag
+// Every device follows the same continuous clock, including after background sleep.
+const legMs=75000
+const clockPosition=()=>Date.now()%(n*legMs)/legMs
+let synced=true, time=clockPosition(),playing=true,speed=1,follow=true,lat=42,lon=10,zoom=1,size=0,texture,dirty=true,drag
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 function fit(canvas,w,h,d=1){canvas.width=w*d;canvas.height=h*d;let c=canvas.getContext('2d');c.scale(d,d);return c}
 function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
@@ -65,6 +68,9 @@ function globe(){
 }
 function pos(t){
  let i=Math.min(n-1,Math.floor(t)),f=t-i,[,a,b]=stops[i],[,c,d]=stops[i+1]
+ // At the pole, depart and arrive along the adjacent city's meridian.
+ if(i===0)b=d
+ if(i===n-1)d=b
  return [a+(c-a)*f,b+((d-b+540)%360-180)*f]
 }
 function project(t){
@@ -77,19 +83,18 @@ function draw(){
  if(dirty){world.style.width='';size=world.offsetWidth*zoom;world.style.width=size+'px';globe()}
  let c=fit(route,size*1.4,size*1.4,1.5);c.translate(size*.7,size*.7)
  let [x,y,z]=project(time)
- let [sx,sy,sz]=project(i),[ex,ey,ez]=project(i+1),f=time-i
- if(sz>=0&&ez>=0){
-  x=sx+(ex-sx)*f
-  y=sy+(ey-sy)*f-2*f*(1-f)*Math.min(size*.1,Math.hypot(sx-ex,sy-ey)*.35)
- }
  sleigh.hidden=z<0;sleigh.style.left=size/2+x+'px';sleigh.style.top=size/2+y+'px'
  c.lineWidth=2.6;c.lineCap='round';c.setLineDash([5,8])
  for(let k=0;k<n;k++){
- let [u,v,d]=project(k),[p,q,e]=project(k+1)
- if(d<0||e<0)continue
- let lift=Math.min(size*.1,Math.hypot(u-p,v-q)*.35)
  c.strokeStyle=k<=i?'#ffd267':'#ffffffa6';c.shadowColor='#ff9300';c.shadowBlur=k<=i?7:0
- c.beginPath();c.moveTo(u,v);c.quadraticCurveTo((u+p)/2,(v+q)/2-lift,p,q);c.stroke()
+ c.beginPath()
+ let visible=false
+ for(let j=0;j<=36;j++){
+  const [u,v,d]=project(k+j/36)
+  if(d>0){if(visible)c.lineTo(u,v);else c.moveTo(u,v)}
+  visible=d>0
+ }
+ c.stroke()
  }
  c.setLineDash([]);c.shadowBlur=0
  let labels=[];c.font='bold '+(innerWidth<700?11:13)+'px sans-serif';c.textAlign='center'
@@ -102,6 +107,9 @@ function draw(){
  c.fillStyle='#031430cc';c.beginPath();c.roundRect(u-w/2,v+10,w,25,12);c.fill();c.fillStyle='white';c.fillText(name,u,v+27)
  }
  if(z>=0){c.shadowColor='#ffae00';c.shadowBlur=14;dot(c,x,y,14,'#ffb60055');dot(c,x,y,7,'#ffbc29');dot(c,x,y,4,'white')}
+ const seconds=Math.ceil((i+1-time)*legMs/1000/speed)
+ const duration=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+ upcoming.textContent=time===n?t('Complete','已完成'):t('Next stop','下一站')+(playing?' · '+duration:'')
  let k=time==n?n:i
  city.textContent=short(k)
  city.style.fontSize=short(k).length>7?'clamp(22px,3.5vw,60px)':''
@@ -129,14 +137,32 @@ world.onlostpointercapture=()=>{drag=null;dirty=true}
 function toggle(run){
  playing=run;play.innerHTML=icon(run?'pause':'start');play.setAttribute('aria-label',run?t('Pause','暂停'):t('Play','播放'))
 }
-toggle(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-play.onclick=()=>{if(time>=n)time=0;toggle(!playing)}
-range.oninput=()=>{time=range.value*n/10000;tracking(true);draw()}
-el('speed').onclick=()=>{speed=speed==8?1:speed*2;el('speed').textContent=speed+'×'}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function mode(){
+ el('state').textContent=synced?t('Simulation · Last seen','模拟飞行 · 上一站'):playing?t('Replay · Last seen','回放 · 上一站'):t('Paused','已暂停')
+ el('now').hidden=synced
+ el('now').textContent=t('Back to now','返回当前')
+ el('speed').textContent=speed+'×'
+}
+function replay(){
+ synced=false
+ if(location.hash.startsWith('#stop='))history.replaceState(null,'',location.pathname+location.search)
+ mode()
+}
+function resumeClock(){
+ if(location.hash.startsWith('#stop='))history.replaceState(null,'',location.pathname+location.search)
+ synced=true;speed=1;time=clockPosition();toggle(true);mode();reset.click()
+}
+el('now').onclick=resumeClock
+toggle(!reduced.matches)
+synced=playing
+play.onclick=()=>{if(time>=n)time=0;toggle(!playing);replay();draw()}
+range.oninput=()=>{time=range.value*n/10000;replay();tracking(true);draw()}
+el('speed').onclick=()=>{speed=speed==8?1:speed*2;replay();draw()}
 let dialog=$('dialog')
 function modal(title,body){$('article').innerHTML='<h2 id=heading>'+title+'</h2>'+body;dialog.showModal()}
 el('close').onclick=()=>dialog.close()
-info.onclick=()=>modal(t('About the flight','关于飞行'),t('Santa makes 21 stops on this imaginary trip. Each leg takes 45 seconds. The gifts and positions are simulated.','这段模拟旅程途经 21 座城市。每段飞行用时 45 秒，礼物数量与位置均为虚构。')+'<p>'+t('Drag the globe to explore. Use the route list to visit a city, or press Follow Santa to return.','拖动地球自由探索，打开路线列表前往城市，点击跟随按钮返回。')+'</p>'+t('Earth imagery by NASA via three-globe. Independent of NORAD.','地球影像来自 NASA（经 three-globe）。本站与 NORAD 无关联。'))
+info.onclick=()=>modal(t('About the flight','关于飞行'),t('Santa makes 21 stops on this imaginary trip. The simulated flight follows a shared clock. Santa reaches a new stop every 75 seconds and starts another lap after 27½ minutes. Gift counts reset each lap. Choose Back to now after exploring a stop.','这段模拟旅程途经 21 座城市。按统一时间每 75 秒抵达一站，每 27 分 30 秒飞完一圈，礼物计数随每圈重置。手动选择城市后，点“返回当前”可重新同步。位置和礼物数量均为模拟。')+'<p>'+t('Drag the globe to explore. Use the route list to visit a city, or press Follow Santa to return.','拖动地球自由探索，打开路线列表前往城市，点击跟随按钮返回。')+'</p>'+t('Earth imagery by NASA via three-globe. Independent of NORAD.','地球影像来自 NASA（经 three-globe）。本站与 NORAD 无关联。'))
 el('share').onclick=()=>{
  const url=new URL(location.href);url.hash='stop='+Math.floor(time)
  modal(t('Share this stop','分享这一站'),'<p></p><button>'+t('Copy link','复制链接')+'</button>')
@@ -151,7 +177,7 @@ list.onclick=()=>{
  modal(t('Flight route','飞行路线'),stops.map((_,k)=>'<button>'+String(k+1).padStart(2,'0')+'　'+place(k)+'</button>').join(''))
  document.querySelectorAll('article button').forEach((btn,k)=>{
   if(k==Math.floor(time)){btn.setAttribute('aria-current','step');btn.scrollIntoView({block:'center'})}
-  btn.onclick=()=>{time=k;reset.click();dialog.close()}
+  btn.onclick=()=>{time=k;toggle(false);replay();reset.click();dialog.close()}
  })
 }
 function countdown(){
@@ -165,7 +191,7 @@ function translate(){
  document.documentElement.lang=t('en','zh-CN')
  document.title=brand.textContent=t('Where’s Santa?','圣诞老人在哪里？')
  language.textContent=t('中文','English')
- el('state').textContent=t('Flight simulation','模拟飞行')
+ mode()
  upcoming.textContent=t('Next stop','下一站')
  gifts.textContent=t('Gifts delivered','已送出礼物')
  sleigh.alt=t('Santa’s sleigh','圣诞老人的雪橇')
@@ -177,15 +203,22 @@ function translate(){
 language.onclick=()=>{zh=!zh;try{localStorage.setItem('language',t('en','zh'))}catch{}translate()}
 function visit(){
  const m=location.hash.match(/^#stop=(\d+)$/)
- if(m&&+m[1]<=n){time=+m[1];tracking(true);dirty=true}
+ if(m&&+m[1]<=n){time=+m[1];synced=false;toggle(false);tracking(true);dirty=true;mode()}
+ else if(!reduced.matches)resumeClock()
 }
 onhashchange=()=>{visit();draw()}
 visit();translate();setInterval(countdown,30000)
+function wake(){
+ if(synced){time=clockPosition();dirty=true;draw()}
+ countdown()
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})
+window.addEventListener('pageshow',wake)
 let last=performance.now()
 function frame(now){
  if(dirty||now-last>120){
- if(playing)time=Math.min(n,time+(now-last)*speed/45000)
- if(time==n&&playing){toggle(false);dirty=true}
+ if(playing)time=synced?clockPosition():Math.min(n,time+(now-last)*speed/legMs)
+ if(time==n&&playing){toggle(false);mode();dirty=true}
  last=now;if(playing||dirty)draw()
  }
  requestAnimationFrame(frame)

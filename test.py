@@ -1,5 +1,6 @@
 """Run with python test.py [URL] and Playwright for Python."""
 import shutil
+from datetime import datetime, timezone, timedelta
 from playwright.sync_api import sync_playwright
 import sys
 url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3000/'
@@ -10,6 +11,8 @@ with sync_playwright() as p:
         page.set_default_timeout(5000)
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
+        base=datetime.fromtimestamp(1100000*1650+12*75+10,timezone.utc)
+        page.clock.set_fixed_time(base)
         page.goto(url)
         page.wait_for_function('document.querySelector("#earth").width>300')
         assert not errors,errors
@@ -30,6 +33,14 @@ with sync_playwright() as p:
         page.click('#close')
         page.reload()
         assert page.inner_text('#city')=='巴黎'
+        page.clock.set_fixed_time(base+timedelta(days=1))
+        page.wait_for_function("document.querySelector('#city').innerText=='洛杉矶'")
+        page.reload()
+        assert page.inner_text('#city')=='洛杉矶'
+        page.clock.set_fixed_time(base+timedelta(days=1,seconds=75))
+        page.wait_for_function("document.querySelector('#city').innerText=='温哥华'")
+        page.clock.set_fixed_time(base+timedelta(days=1,seconds=150))
+        page.wait_for_function("document.querySelector('#city').innerText=='北极'")
         page.goto(url+'#stop=4')
         page.wait_for_function("document.querySelector('#city').innerText=='北京'")
         page.click('#language')
@@ -37,6 +48,10 @@ with sync_playwright() as p:
         page.locator('input').press('End')
         page.wait_for_function("document.querySelector('#city').innerText=='North Pole'")
         page.click('#play')
+        page.click('#now')
+        assert page.is_hidden('#now')
+        assert page.inner_text('#city')=='North Pole'
+        assert page.inner_text('#speed')=='1×'
         assert not errors,errors
         print(w,'passed')
         page.close()
