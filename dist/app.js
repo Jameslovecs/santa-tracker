@@ -170,7 +170,12 @@ el('share').onclick=()=>{
  $('article button').onclick=async e=>{
   const btn=e.currentTarget
   try{await navigator.clipboard.writeText(url.href);btn.textContent=t('Copied','已复制')}
-  catch{btn.textContent=t('Select the link above to copy','请选中上方链接复制')}
+  catch{
+   if(!btn.isConnected)return
+   const link=btn.closest('article').querySelector('p')
+   window.getSelection()?.selectAllChildren(link)
+   btn.textContent=t('Copy the link above manually','请手动复制上方链接')
+  }
  }
 }
 list.onclick=()=>{

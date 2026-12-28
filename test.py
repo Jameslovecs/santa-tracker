@@ -30,6 +30,11 @@ with sync_playwright() as p:
         assert page.inner_text('#city')=='北京'
         page.click('#share')
         assert '#stop=4' in page.inner_text('article')
+        page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+            value: {writeText: async () => { throw new DOMException('Denied', 'NotAllowedError') }}
+        })""")
+        page.click('article button')
+        assert page.evaluate('window.getSelection().toString()') == url+'#stop=4'
         page.click('#close')
         page.reload()
         assert page.inner_text('#city')=='巴黎'
