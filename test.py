@@ -57,6 +57,19 @@ with sync_playwright() as p:
         assert page.is_hidden('#now')
         assert page.inner_text('#city')=='North Pole'
         assert page.inner_text('#speed')=='1×'
+
+        # Reduced motion should keep the initial stop even after a tab wakes.
+        page.emulate_media(reduced_motion='reduce')
+        page.clock.set_fixed_time(base)
+        page.reload()
+        assert page.inner_text('#city')=='Paris'
+        assert page.get_attribute('#play','aria-label')=='Play'
+        page.clock.set_fixed_time(base+timedelta(days=1))
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert page.inner_text('#city')=='Paris'
+        page.click('#now')
+        assert page.inner_text('#city')=='Los Angeles'
+        assert page.get_attribute('#play','aria-label')=='Pause'
         assert not errors,errors
         print(w,'passed')
         page.close()
