@@ -117,6 +117,8 @@ function draw(){
  next.textContent=time==n?t('Back home','旅程结束'):short(i+1)
  number.textContent=Math.floor(time/n*7682495230).toLocaleString('en-US')
  range.value=time/n*10000;percent.textContent=Math.round(time/n*100)+'%'
+ const progress=short(k)+t(', ','，')+percent.textContent
+ if(range.getAttribute('aria-valuetext')!==progress)range.setAttribute('aria-valuetext',progress)
  range.style.background='linear-gradient(to right,#ff4651 '+percent.textContent+',#516483 '+percent.textContent+')'
 }
 function tracking(f){

@@ -24,10 +24,13 @@ with sync_playwright() as p:
         page.click('#list')
         page.get_by_text('Beijing, China').click()
         assert page.inner_text('#city')=='Beijing'
+        slider=page.get_by_role('slider')
+        assert slider.get_attribute('aria-valuetext')=='Beijing, 18%'
         page.click('#plus')
         page.click('#reset')
         page.click('#language')
         assert page.inner_text('#city')=='北京'
+        assert slider.get_attribute('aria-valuetext')=='北京，18%'
         page.click('#share')
         assert '#stop=4' in page.inner_text('article')
         page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
@@ -52,6 +55,7 @@ with sync_playwright() as p:
         page.click('#play')
         page.locator('input').press('End')
         page.wait_for_function("document.querySelector('#city').innerText=='North Pole'")
+        assert slider.get_attribute('aria-valuetext')=='North Pole, 100%'
         page.click('#play')
         page.click('#now')
         assert page.is_hidden('#now')
