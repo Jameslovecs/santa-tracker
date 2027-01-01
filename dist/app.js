@@ -188,10 +188,13 @@ list.onclick=()=>{
  })
 }
 function countdown(){
- let now=new Date(),target=new Date(now.getFullYear(),11,25)
- if(now.getMonth()==11&&now.getDate()==25){el('countdown').textContent=t('Merry Christmas!','圣诞快乐！');return}
- if(target<now)target.setFullYear(target.getFullYear()+1)
- const days=Math.ceil((target-now)/86400000)
+ const now=new Date(),year=now.getFullYear()
+ // Compare local calendar dates on a uniform scale across daylight saving changes.
+ const today=Date.UTC(year,now.getMonth(),now.getDate())
+ let target=Date.UTC(year,11,25)
+ if(today===target){el('countdown').textContent=t('Merry Christmas!','圣诞快乐！');return}
+ if(today>target)target=Date.UTC(year+1,11,25)
+ const days=(target-today)/86400000
  el('countdown').textContent=t(days+(days===1?' day':' days')+' until Christmas','距离圣诞节还有 '+days+' 天')
 }
 function translate(){

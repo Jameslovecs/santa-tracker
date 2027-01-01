@@ -6,6 +6,16 @@ import sys
 url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3000/'
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+    # July 1 at 00:30 PDT. The extra hour before Christmas is not another day.
+    page=browser.new_page(timezone_id='America/Los_Angeles')
+    page.clock.set_fixed_time(datetime(2026,7,1,7,30,tzinfo=timezone.utc))
+    page.goto(url)
+    assert page.inner_text('#countdown')=='177 days until Christmas'
+    for hour,expected in [(7,'1 day until Christmas'),(8,'Merry Christmas!')]:
+        page.clock.set_fixed_time(datetime(2026,12,25,hour,30,tzinfo=timezone.utc))
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert page.inner_text('#countdown')==expected
+    page.close()
     for w,h in [(1440,900),(390,844)]:
         page=browser.new_page(viewport={'width':w,'height':h})
         page.set_default_timeout(5000)
