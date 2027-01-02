@@ -34,6 +34,21 @@ To check the end of the route without waiting for a full lap, open [the return t
 
 The fixed clock in `test.py` starts 10 seconds into stop 12 (Paris). One day advances the route by 1,152 legs, leaving eight legs after 52 full laps of 22 legs. The test therefore expects Los Angeles, then Vancouver 75 seconds later, then the North Pole after another 75 seconds. If you change the route length or leg duration, recalculate the starting timestamp and expected cities together.
 
+### Verify the countdown across time zones
+
+The flight follows a shared clock, but the countdown changes at local midnight. Two visitors can see the same flight position and different countdowns.
+
+Run `python test.py` with the local server running. The first browser check uses `America/Los_Angeles` and covers the first three rows below. To check the rollover to next Christmas, repeat the fixed-clock check with the fourth timestamp and reload the page.
+
+| Fixed time (UTC) | Los Angeles time | English countdown |
+| --- | --- | --- |
+| 2026-07-01 07:30 | 2026-07-01 00:30 | 177 days until Christmas |
+| 2026-12-25 07:30 | 2026-12-24 23:30 | 1 day until Christmas |
+| 2026-12-25 08:30 | 2026-12-25 00:30 | Merry Christmas! |
+| 2026-12-26 08:30 | 2026-12-26 00:30 | 364 days until Christmas |
+
+If the July check shows 178 days, check whether the calculation rounds up elapsed hours. The switch back to standard time adds an hour before Christmas without adding a calendar day.
+
 ## Behavior and data
 
 The UTC Unix timestamp modulo 1,650,000 milliseconds determines the flight position. Each leg lasts 75 seconds at normal speed. At the same time tomorrow the flight will be eight stops ahead. Gifts reset each lap. Pause, speed changes, seeking, and stop links enter replay. Back to now returns to the shared clock. Gift counts and coordinates are illustrative. Christmas countdown dates follow the visitor’s device. English is the default. The language button saves only the language preference in local storage. Reduced motion starts paused. No analytics or location permissions are used by the application.
